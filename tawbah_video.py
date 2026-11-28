@@ -31,7 +31,6 @@ ARABIC_FONT = "Amiri"  # أو "Scheherazade New" أو "Noto Naskh Arabic"
 QURAN_FONT = "Amiri Quran"
 MONO_FONT = "JetBrains Mono"
 
-# ===================== HELPER FUNCTIONS =====================
 def arabic_text(text, font=ARABIC_FONT, **kwargs):
     """نص عربي مع دعم RTL"""
     return Text(text, font=font, language="ar", **kwargs)
@@ -59,7 +58,8 @@ def create_stickman(scale=1.0, color=WHITE):
 
 def stickman_set_pose(stickman, pose_name, **kwargs):
     """تغيير وضعية الستِكمان"""
-    head, body, l_arm, r_arm, l_leg, r_leg = stickman
+    parts = stickman
+    head, body, l_arm, r_arm, l_leg, r_leg = parts
     scale = kwargs.get('scale', 1.0)
 
     if pose_name == "idle":
@@ -70,7 +70,7 @@ def stickman_set_pose(stickman, pose_name, **kwargs):
     elif pose_name == "walk_1":
         l_arm.put_start_and_end_on(UP * 0.7 * scale, LEFT * 0.8 * scale + DOWN * 0.1 * scale)
         r_arm.put_start_and_end_on(UP * 0.7 * scale, RIGHT * 0.5 * scale + UP * 0.3 * scale)
-        l_leg.put_start_and_end_on(DOWN * 0.3 * scale, LEFT * 0.5 * scale + DOWN * 1.0 * scale)
+        l_leg.put_start_and_end_on(DOWN * 0.3 * scale, LEFT * 0.35 * scale + DOWN * 1.0 * scale)
         r_leg.put_start_and_end_on(DOWN * 0.3 * scale, RIGHT * 0.2 * scale + DOWN * 1.2 * scale)
     elif pose_name == "walk_2":
         l_arm.put_start_and_end_on(UP * 0.7 * scale, LEFT * 0.5 * scale + UP * 0.3 * scale)
@@ -145,7 +145,7 @@ def create_sin_icons():
     )
     # كيس مال
     bag = VGroup(
-        Circle(radius=0.25, color=GOLD, stroke_width=2),
+        Circle(radius=0.25, color=GOLD, fill_opacity=1, stroke_width=0),
         Text("$", font=MONO_FONT, font_size=24, color=GOLD).move_to(ORIGIN)
     )
     # قلب مكسور
@@ -241,7 +241,6 @@ class TawbahVideo(Scene):
         self.play(FadeOut(warning_group), run_time=0.5)
 
         # ========== SECTION 1: الحالة 1 - المصر (0:35 - 1:15) ==========
-        # Shot 5: Walking Confident (5s)
         section_title = arabic_text("الحالة 1: المصرّ على الكبائر دون توبة", font_size=48, color=RED_WARN, weight=BOLD)
         section_title.to_edge(UP, buff=0.5)
         self.play(Write(section_title), run_time=1)
@@ -309,7 +308,7 @@ class TawbahVideo(Scene):
         self.wait(2)
 
         # Shot 9: Commentary (4s)
-        commentary1 = arabic_text("تحت مشيئة الله: إن شاء عذبه، وإن شاء غفر له — لكنْ بغير توبة، فالأصل الوعيد.",
+        commentary1 = arabic_text("تحت مشيئة الله: إن شاء عذبه، إن شاء غفر له — لكنْ بغير توبة، فالأصل الوعيد.",
                                   font_size=36, color=TEXT_DIM, line_spacing=1.3)
         commentary1.move_to(DOWN * 2.5)
 
@@ -355,7 +354,7 @@ class TawbahVideo(Scene):
         self.play(FadeIn(rays), run_time=1)
         self.play(FadeIn(particles), run_time=1.5)
         self.wait(1)
-        self.play(rays.animate.set_opacity(0.6), particles.animate.set_opacity(0.8), run_time=1.5)
+        self.play(rays.animate.set_opacity(0.6), FadeIn(particles), run_time=1.5)
 
         # Shot 14: Key/Door Symbol (3s)
         key = VGroup(
@@ -390,7 +389,7 @@ class TawbahVideo(Scene):
         for word in ["تَابَ", "آمَنَ", "عَمِلَ"]:
             idx = verse2.text.find(word)
             if idx >= 0:
-                # هذا تبسيط - في التطبيق الحقيقي نحتاج تقسيم النص
+                # this is a simplification - in real app we'd split the text
                 pass
 
         self.play(FadeOut(section_title2), FadeOut(key), FadeOut(door), FadeOut(light_spill), FadeOut(stickman2), run_time=0.5)
@@ -494,7 +493,7 @@ class TawbahVideo(Scene):
             )
 
         # Shot 22: Verse Hud:114 (4s)
-        verse3 = quran_verse("﴿وَأَقِمِ الصَّلَاةَ طَرَفَيِ النَّهَارِ وَزُلَفاً مِّنَ اللَّيْلِ ۚ إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ ۚ ذَٰلِكَ ذِكْرَى لِلذَّاكِرِينَ﴾",
+        verse3 = quran_verse("﴿وَأَقِمِ الصَّلَاةَ طَرَفَيِ النَّهَارِ وَزُلَفاً مِّنَ اللَّيْلِ ۚ إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ ۚ ذَٰلَكَ ذِكْرَى لِلذَّاكِرِينَ﴾",
                             font_size=34, color=TEXT, line_spacing=1.2)
         verse3_ref = arabic_text("[هود: 114]", font_size=28, color=GOLD)
         verse3_ref.next_to(verse3, DOWN, buff=0.3)
@@ -556,7 +555,6 @@ class TawbahVideo(Scene):
         verse4_ref.next_to(verse4, DOWN, buff=0.3)
         verse4_group = VGroup(verse4, verse4_ref).move_to(ORIGIN)
 
-        # توهج "لا يغفر"
         self.play(FadeOut(section_title4), FadeOut(stickman4), FadeOut(shirk_symbol), FadeOut(lock), run_time=0.5)
         self.play(Write(verse4_group), run_time=4)
         self.wait(1)
@@ -593,7 +591,7 @@ class TawbahVideo(Scene):
         self.play(FadeOut(verse5_group), run_time=0.5)
         self.play(Write(commentary4), run_time=2)
         self.wait(2)
-        self.play(FadeOut(commentary4), FadeOut(stickman5), FadeOut(hope_rays), FadeOut(hope_particles), run_time=0.5)
+        self.play(FadeOut(commentary4), FadeOut(stickman5), FadeOut(hope_rays), FadeOut(hope_particles), run_time=0.5
 
         # ========== SECTION 5: الإطار العقائدي (3:25 - 3:50) ==========
         section_title5 = arabic_text("الإطار العقائدي الجامع", font_size=48, color=BLUE, weight=BOLD)
@@ -614,16 +612,11 @@ class TawbahVideo(Scene):
             label = arabic_text(name, font_size=42, color=color, weight=BOLD)
             desc_text = arabic_text(desc, font_size=28, color=TEXT_DIM)
             VGroup(label, desc_text).arrange(DOWN, buff=0.3).move_to(box)
-            cases.add(VGroup(box, label, desc_text))
 
-        cases.arrange_in_grid(2, 2, buff=0.8).scale(0.8)
+        cases.add(VGroup(box, label, desc_text))
+        cases.arrange_in_grid(2, 2, buff=0.8).scale(0.85)
 
-        for i, case in enumerate(cases):
-            case.scale(0).move_to(ORIGIN)
-            self.play(case.animate.scale(1.25).move_to(cases[i].get_center()), run_time=0.5, rate_func=rate_functions.ease_out_back)
-            self.wait(0.1)
-
-        self.wait(1)
+        self.play(FadeOut(section_title5), FadeOut(cases), run_time=0.5)
 
         # Shot 30: Principles Build (8s)
         principles = VGroup(
@@ -704,7 +697,7 @@ class TawbahVideo(Scene):
         verse7_ref.next_to(verse7, DOWN, buff=0.4)
         verse7_group = VGroup(verse7, verse7_ref).move_to(ORIGIN)
 
-        self.play(FadeOut(door_final), FadeOut(light_flood), FadeOut(stickman_final), run_time=0.5)
+        self.play(FadeOut(verse7_group), run_time=0.5)
         self.play(FadeIn(verse7_group, scale=1.1), run_time=1.5)
         self.wait(2.5)
 
@@ -712,11 +705,11 @@ class TawbahVideo(Scene):
         end_title = arabic_text("هل كل المذنبين متساوون عند الله؟", font_size=56, color=GOLD, weight=BOLD)
         end_verse = quran_verse("﴿وَتُوبُوا إِلَى اللَّهِ جَمِيعاً أَيُّهَا الْمُؤْمِنُونَ لَعَلَّكُمْ تُفْلِحُونَ﴾", font_size=38, color=TEXT)
         end_verse_ref = arabic_text("[النور: 31]", font_size=28, color=GOLD)
-        dua = arabic_text("اللهم تب علينا إنك أنت التواب الرحيم", font_size=42, color=GOLD_LIGHT)
-        sources = arabic_text("مصادر: تفسير ابن كثير • السعدي • فتح الباري • فتاوى ابن باز/ابن عثيمين • islamqa.info",
+        end_dua = arabic_text("اللهم تب علينا إنك أنت التواب الرحيم", font_size=42, color=GOLD_LIGHT)
+        end_sources = arabic_text("مصادر: تفسير ابن كثير • السعدي • فتح الباري • فتاوى ابن باز/ابن عثيمين • islamqa.info",
                               font_size=24, color=TEXT_DIM)
 
-        end_group = VGroup(end_title, end_verse, end_verse_ref, dua, sources).arrange(DOWN, buff=0.5).move_to(ORIGIN)
+        end_group = VGroup(end_title, end_verse, end_verse_ref, dua, end_sources).arrange(DOWN, buff=0.5).move_to(ORIGIN)
 
         self.play(FadeOut(verse7_group), run_time=0.5)
         self.play(FadeIn(end_group), run_time=1)
@@ -737,27 +730,4 @@ class QuickTest(Scene):
             stickman_set_pose(stickman, pose, scale=2)
             self.wait(0.3)
         self.play(FadeOut(stickman))
-
-# ===================== RUN INSTRUCTIONS =====================
-"""
-لتشغيل الفيديو الكامل:
-1. ثبت Python 3.10+ من python.org (وليس Microsoft Store)
-2. ثبت Cairo: conda install -c conda-forge cairo  (أو من خلال GTK على ويندوز)
-3. ثبت Manim: pip install manim
-4. ثبت خط Amiri: حمل من fonts.google.com/specimen/Amiri
-5. شغل: manim -pqh tawbah_video.py TawbahVideo
-
-للاختبار السريع:
-manim -pql tawbah_video.py QuickTest
-
-خيارات الجودة:
-- -pql : جودة منخفضة (480p15) - للاختبار السريع
-- -pqm : جودة متوسطة (720p30)
-- -pqh : جودة عالية (1080p60) - للإنتاج النهائي
-- -pqk : جودة 4K (2160p60)
-
-ملاحظات مهمة:
-- النصوص العربية تحتاج خط يدعم التشكيل (Amiri, Scheherazade New, Noto Naskh Arabic)
-- على ويندوز قد تحتاج تثبيت GTK3 لـ Cairo: https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer
-- إذا واجهت مشاكل مع Cairo، جرب: manim --renderer=cairo tawbah_video.py TawbahVideo
 """

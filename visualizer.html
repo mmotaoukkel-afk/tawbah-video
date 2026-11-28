@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فيديو التوبة - Concept Visualizer</title>
+<style>
+:root {
+--bg-dark: #0D0D0D;
+--bg-darker: #050505;
+--gold: #D4A843;
+--gold-light: #E8C56D;
+--red-dark: #8B1A1A;
+--red-warn: #C0392B;
+--green: #2D6B2D;
+--blue: #2A4A6B;
+--gray: #3A3A3A;
+--text: #F5F0E8;
+--text-dim: #B8AE9E;
+--white: #FFFFFF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+background: var(--bg-dark);
+color: var(--text);
+min-height: 100vh;
+overflow-x: hidden;
+}
+.background {
+position: fixed; inset: 0; z-index: -1;
+background:
+radial-gradient(ellipse 80% 50% at 50% 20%, rgba(212,168,67,0.08) 0%, transparent 70%),
+radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,26,26,0.05) 0%, transparent 60%),
+var(--bg-dark);
+}
+header {
+padding: 1.5rem 2rem;
+border-bottom: 1px solid rgba(212,168,67,0.2);
+display: flex; justify-content: space-between; align-items: center;
+flex-wrap: wrap; gap: 1rem;
+position: sticky; top: 0; z-index: 100;
+background: rgba(13,13,13,0.95);
+backdrop-filter: blur(10px);
+}
+header h1 { font-size: 1.5rem; font-weight: 600; color: var(--gold); letter-spacing: 0.5px; }
+header .subtitle { font-size: 0.85rem; color: var(--text-dim); }
+.controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+button {
+padding: 0.6rem 1.2rem; border: none; border-radius: 6px;
+font-size: 0.85rem; font-weight: 600; cursor: pointer;
+transition: all 0.2s ease; font-family: inherit;
+}
+.btn-primary { background: var(--gold); color: #000; }
+.btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+.btn-secondary { background: rgba(212,168,67,0.15); color: var(--gold); border: 1px solid var(--gold); }
+.btn-secondary:hover { background: rgba(212,168,67,0.25); }
+.btn-danger { background: var(--red-dark); color: var(--text); }
+.btn-danger:hover { background: var(--red-warn); }
+#timeDisplay { font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 1rem; color: var(--gold); min-width: 120px; text-align: center; }
+main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+.section { margin-bottom: 3rem; }
+.section-header {
+display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 0.5rem;
+border-bottom: 1px solid rgba(212,168,67,0.15);
+}
+.section-number { background: var(--gold); color: #000; padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: 700; font-size: 0.9rem; }
+.section-title { font-size: 1.25rem; font-weight: 600; }
+.section-desc { color: var(--text-dim); font-size: 0.9rem; margin-right: auto; }
+.scenes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.5rem; }
+.scene-card {
+background: linear-gradient(145deg, rgba(30,30,30,0.9), rgba(20,20,20,0.95));
+border: 1px solid rgba(212,168,67,0.1); border-radius: 12px; overflow: hidden;
+transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+position: relative;
+}
+.scene-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); border-color: var(--gold); }
+.scene-card.active { border-color: var(--gold); box-shadow: 0 0 20px rgba(212,168,67,0.2); }
+.scene-header { padding: 1rem 1.25rem; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(212,168,67,0.1); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.scene-meta { display: flex; flex-direction: column; gap: 0.25rem; }
+.scene-number { font-size: 0.75rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.5px; }
+.scene-name { font-size: 1rem; font-weight: 600; }
+.scene-duration { font-size: 0.75rem; color: var(--text-dim); font-family: monospace; }
+.scene-type { font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 3px; font-weight: 600; white-space: nowrap; }
+.type-camera { background: rgba(42,74,107,0.3); color: #7DB9FF; }
+.type-character { background: rgba(45,107,45,0.3); color: #6FD66F; }
+.type-text { background: rgba(212,168,67,0.2); color: var(--gold); }
+.type-effect { background: rgba(139,26,26,0.2); color: #FF6B6B; }
+.type-transition { background: rgba(120,80,160,0.2); color: #C8B0FF; }
+.scene-canvas { width: 100%; aspect-ratio: 16/9; background: var(--bg-darker); display: block; touch-action: none; }
+.scene-details { padding: 1rem 1.25rem; font-size: 0.8rem; line-height: 1.6; color: var(--text-dim); }
+.detail-row { display: flex; gap: 0.5rem; margin-bottom: 0.4rem; flex-wrap: wrap; }
+.detail-label { color: var(--gold); font-weight: 600; min-width: 70px; }
+.detail-value { flex: 1; min-width: 150px; }
+.audio-line { background: rgba(212,168,67,0.08); padding: 0.5rem 0.75rem; border-radius: 6px; margin-top: 0.5rem; font-style: italic; border-left: 3px solid var(--gold); font-size: 0.75rem; }
+.keyframes-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.kf-tag { background: rgba(42,74,107,0.2); color: #7DB9FF; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.65rem; font-family: monospace; }
+.progress-bar { height: 3px; background: rgba(212,168,67,0.1); border-radius: 3px; overflow: hidden; margin-top: 0.5rem; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transition: width 0.1s linear; }
+.timeline-container { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(5,5,5,0.98); border-top: 1px solid rgba(212,168,67,0.2); padding: 1rem 2rem; z-index: 50; }
+.timeline { max-width: 1400px; margin: 0 auto; }
+.timeline-track { height: 40px; background: rgba(0,0,0,0.5); border-radius: 8px; position: relative; overflow: hidden; border: 1px solid rgba(212,168,67,0.1); }
+.timeline-segment { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0 0.5rem; font-size: 0.65rem; font-weight: 600; color: #000; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
+.timeline-segment:hover { transform: scaleY(1.3); z-index: 10; }
+.timeline-playhead { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--gold); pointer-events: none; z-index: 20; transition: left 0.05s linear; box-shadow: 0 0 8px var(--gold); }
+.timeline-playhead::before { content: ''; position: absolute; top: -8px; left: -5px; width: 12px; height: 12px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 12px var(--gold); }
+@media (max-width: 768px) { header { flex-direction: column; align-items: flex-start; } .scenes-grid { grid-template-columns: 1fr; } .timeline-track { height: 60px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="background"></div>
+<header>
+<div>
+<h1>🎬 فيديو التوبة - Concept Visualizer</h1>
+<div class="subtitle">36 مشهداً • ~4 دقائق • Stickman Animation • مستوحى من أسلوب "أشرس المحاربين"</div>
+</div>
+<div class="controls">
+<button id="btnPlay" class="btn-primary" onclick="togglePlay()">▶ تشغيل الكل</button>
+<button id="btnPause" class="btn-secondary" onclick="pauseAll()" style="display:none">⏸ إيقاف</button>
+<button class="btn-secondary" onclick="resetAll()">↺ إعادة</button>
+<button class="btn-danger" onclick="jumpToSection(0)">📖 المقدمة</button>
+<button class="btn-danger" onclick="jumpToSection(1)">⚔️ الحالة 1</button>
+<button class="btn-danger" onclick="jumpToSection(2)">🤲 الحالة 2</button>
+<button class="btn-danger" onclick="jumpToSection(3)">✨ الحالة 3</button>
+<button class="btn-danger" onclick="jumpToSection(4)">🔒 الحالة 4</button>
+<button class="btn-danger" onclick="jumpToSection(5)">📐 الإطار العقائدي</button>
+<button class="btn-danger" onclick="jumpToSection(6)">🚪 الخاتمة</button>
+<span id="timeDisplay">00:00 / 04:00</span>
+</div>
+</header>
+<main id="mainContent"></main>
+<div class="timeline-container">
+<div class="timeline">
+<div class="timeline-track" id="timelineTrack">
+<div class="timeline-playhead" id="playhead"></div>
+</div>
+</div>
+</div>
+<script>
+// ===================== DATA: 36 SHOTS =====================
+const shots = [
+// --- المقدمة (0:00 - 0:35) ---
+{id:1, section:0, name:"Title Reveal", duration:3, type:"camera", camera:"Push-in بطيء على النص من الخلفية", audio:"موسيقى افتتاحية (drone)", sfx:"رنين impact", keyframes:["Scale 0→100%","Opacity 0→1","Letter-by-letter"], desc:"خط عربي كوفي/ديواني، ظهور حرف بحرف", audioLine:"موسيقى هادئة تتصاعد"},
+{id:2, section:0, name:"Questions Fall", duration:5, type:"effect", camera:"Camera shake خفيف مع كل سقوط", audio:"الراوي: الأسئلة الثلاث", sfx:"Whoosh ×3 متتالية", keyframes:["Kinematic typing","Fall physics","Stagger 0.5s"], desc:"أسئلة تتساقط كحروف، Stickman حائر في المنتصف", audioLine:"\"هل كل من يرتكب ذنباً سواء؟ هل من زنى مرة كمن قتل؟ ومن تاب كمن أصر؟\""},
+{id:3, section:0, name:"Stickman حائر", duration:4, type:"character", camera:"Slow pan يمين-يسار", audio:"صمت، نفس خفيف", sfx:"تنفس الشخصية", keyframes:["Idle breathe 30f","Head turn ±15°","Weight shift"], desc:"Idle animation: رأس يتحرك، وزن يتحول، نظرة حائرة", audioLine:"(صمت نسبي - بناء التوتر)"},
+{id:4, section:0, name:"Warning Text", duration:5, type:"text", camera:"Zoom in على مربع التنبيه", audio:"الراوي يقرأ التنبيه", sfx:"نقرة click عند الظهور", keyframes:["Fade in + scale","Typewriter effect","Hold 4s"], desc:"خلفية شبه شفافة، نص أبيض/أحمر، تنبيه حاسم", audioLine:"\"تنبيه: هذا الفيديو يشرح حالات الناس... ولا نحكم على مصير أحد — الحكم لله وحده\""},
+// --- الحالة 1: المصر على الكبائر (0:35 - 1:15) ---
+{id:5, section:1, name:"Walking Confident", duration:5, type:"character", camera:"Side-scroll parallax (bg أبطأ)", audio:"الراوي يقدم الحالة 1", sfx:"خطوات قدم كل 0.4ث", keyframes:["Walk cycle 8f","Head bob","Arm swing","Parallax layers"], desc:"Stickman يمشي بثقة، خلفية تتحرك parallax", audioLine:"\"الحال الأولى: من ارتكب كبيرة — زنا، سرقة، شرب خمر — وأصر عليها\""},
+{id:6, section:1, name:"Stop + Sin Icons", duration:4, type:"effect", camera:"Zoom in على الرأس، أيقونات pop-in", audio:"الراوي يعدد الكبائر", sfx:"Pop لكل أيقونة (0.15ث فاصل)", keyframes:["Freeze walk","Pop-in icons ×3","Stagger reveal"], desc:"تجمد، نظر للأعلى، أيقونات: 🍷💰💔 تظهر بالتتابع", audioLine:"\"كزنا أو سرقة أو شرب خمر\""},
+{id:7, section:1, name:"Red Aura Pulse", duration:3, type:"effect", camera:"Push بطيء، هالة تنبض", audio:"الراوي: أصر، لم يتب، مات عليها", sfx:"Low hum نبض", keyframes:["Pulse scale 1.0→1.15","Glow intensity","Loop 1s"], desc:"هالة حمراء تنبض حول الشخصية، لا حركة توبة", audioLine:"\"أصرّ عليها، لم يتب، مات عليها\""},
+{id:8, section:1, name:"Verse Nisa:14", duration:6, type:"text", camera:"Pan right مع القراءة", audio:"الراوي + صدى (reverb)", sfx:"قلب صفحة عند النهاية", keyframes:["Typewriter Arabic","Word highlight","Glow على كلمات الوعيد"], desc:"آية النساء:14، خط عربي واضح، خلفية داكنة", audioLine:"﴿وَمَن يَعْصِ اللَّهَ وَرَسُولَهُ وَيَتَعَدَّ حُدُودَهُ يُدْخِلْهُ نَاراً خَالِداً فِيهَا وَلَهُ عَذَابٌ مُّهِينٌ﴾ [النساء:14]"},
+{id:9, section:1, name:"Commentary", duration:4, type:"character", camera:"Pull back لإظهار المشهد كاملاً", audio:"الراوي يشرح المشيئة", sfx:"لا شيء", keyframes:["Static pose","Despair expression","Slow head shake"], desc:"نظرة يأس/جمود، لا حركة توبة، الآية تبقى", audioLine:"\"تحت مشيئة الله: إن شاء عذبه، وإن شاء غفر له — لكن بغير توبة فالأصل الوعيد\""},
+// --- الحالة 2: التائب توبة صحيحة (1:15 - 2:05) ---
+{id:10, section:2, name:"The Fall", duration:4, type:"character", camera:"Tilt down + Slow-mo عند الارتطام", audio:"الراوي يقدم الحالة 2", sfx:"Thud ثقيل + صرير", keyframes:["Fall 12f","Squash & stretch","Impact freeze 6f","Recovery start"], desc:"سقوط دراماتيكي، squash & stretch، تعبير صدمة", audioLine:"\"الحال الثانية: من وقع في الكبيرة ثم تاب توبة نصوحاً\""},
+{id:11, section:2, name:"Pause + Regret", duration:3, type:"character", camera:"Hold + Slow zoom على العين", audio:"صمت، ثم نفس عميق", sfx:"Inhale مسموع", keyframes:["Hand on chest","Head bowed","Eyes closed","Breath cycle"], desc:"يد على الصدر، رأس منكس، عينان مغمضتان، ندم", audioLine:"\"ثم تاب توبة نصوحاً...\""},
+{id:12, section:2, name:"Repentance Pose", duration:4, type:"character", camera:"Fake 2D orbit 180°", audio:"الراوي يعدد الشروط", sfx:"جرس ناعم لكل فعل", keyframes:["Raise hands (dua)","Slight bow","Wipe face","Orbit rotation"], desc:"رفع اليدين دعاء، ركوع خفيف، مسح الوجه، كاميرا تدور", audioLine:"\"أقلع، ندم، عزم ألا يعود، رد الحقوق\""},
+{id:13, section:2, name:"Divine Light", duration:5, type:"effect", camera:"God rays من الأعلى، particles", audio:"سكينة، موسيقى دافئة", sfx:"Shimmer تساقط ضوء", keyframes:["Rays scale 0→1","Particles emit","Glow wrap","Breath sync"], desc:"أشعة نور ذهبية تنزل، particles، تعبير طمأنينة", audioLine:"\"نور أبيض/ذهبي خفيف ينزل عليه\""},
+{id:14, section:2, name:"Key/Door Symbol", duration:3, type:"effect", camera:"Morph مفتاح → باب يفتح", audio:"رمز قبول التوبة", sfx:"مفتاح في قفل + باب يفتح", keyframes:["Key scale+rotate","Morph to door","Door swing open","Light spill"], desc:"مفتاح يتحول لباب، يفتح، نور من الداخل", audioLine:"\"أيقونة مفتاح → باب مفتوح — رمز قبول التوبة\""},
+{id:15, section:2, name:"Verse Furqan:70", duration:6, type:"text", camera:"Typewriter + glow على الكلمات المفتاحية", audio:"الراوي + صدى خفيف", sfx:"لا شيء", keyframes:["Typewriter","Glow: تَابَ، آمَنَ، عَمِلَ","Gold particles","Hold"], desc:"الكلمات المفتاحية تضيء ذهبياً: تاب، آمن، عمل", audioLine:"﴿إِلَّا مَن تَابَ وَآمَنَ وَعَمِلَ عَمَلاً صَالِحاً فَأُولَٰئِكَ يُبَدِّلُ اللَّهُ سَيِّئَاتِهِمْ حَسَنَاتٍ وَكَانَ اللَّهُ غَفُوراً رَّحِيماً﴾ [الفرقان:70]"},
+{id:16, section:2, name:"4 Conditions", duration:8, type:"text", camera:"Staggered slide from left", audio:"الراوي يعدد 4 شروط", sfx:"Ding خفيف لكل شرط", keyframes:["Slide 1: الإقلاع 🚫","Slide 2: الندم 💔","Slide 3: العزم 🧠","Slide 4: رد الحقوق 🤝"], desc:"كل شرط يظهر بـ stagger 1.5ث، أيقونة بجانبه", audioLine:"1. الإقلاع عن الذنب فوراً 2. الندم الصادق 3. العزم الجازم 4. رد الحقوق لأهلها"},
+// --- الحالة 3: الحسنات الماحية (2:05 - 2:40) ---
+{id:17, section:3, name:"Prayer Cycle", duration:5, type:"character", camera:"Follow cam side view", audio:"الراوي: صلاة، صدقة، صيام...", sfx:"سجادة، ركوع، سجود", keyframes:["Prayer loop 24f","Stand→Bow→Prostrate","Smooth transitions","Camera follows"], desc:"دورة صلاة كاملة سلسة، كاميرا تتبع الحركة", audioLine:"\"صلاة، صدقة، صيام، بر والدين، ذكر الله\""},
+{id:18, section:3, name:"Charity Act", duration:3, type:"character", camera:"Cut to close-up على اليد", audio:"صدقة...", sfx:"عملات تسقط", keyframes:["Hand extend","Bag→coin transfer","Receiver smile","Coin physics"], desc:"يد ممدودة، كيس→يد فقير، عملات تسقط، ابتسامة", audioLine:"\"صدقة...\""},
+{id:19, section:3, name:"Dhikr/Remembrance", duration:3, type:"character", camera:"Pull back تظهر مسبحة/أصابع", audio:"ذكر الله...", sfx:"نقر مسبحة ×33", keyframes:["Fingers count 33","Lips move","Beads click","Rhythmic loop"], desc:"أصابع تعد، شفاه تتحرك، مسبحة، إيقاع", audioLine:"\"ذكر الله...\""},
+{id:20, section:3, name:"Black Spots Fade", duration:5, type:"effect", camera:"Zoom في على النكت، dissolve بنور", audio:"كل حسنة تمسح نكتة", sfx:"Wipe ناعم لكل نكتة", keyframes:["5 spots visible","Fade 1 by 1","Green/blue light","Clean body"], desc:"5 نكت سوداء تتلاشى واحدة بواحدة بنور أخضر/أزرق", audioLine:"\"كل حسنة تمسح نكتة سوداء من على جسده\""},
+{id:21, section:3, name:"Counter Animation", duration:3, type:"effect", camera:"UI overlay ثابت", audio:"لا راوي", sfx:"Tick للعداد", keyframes:["Sayyi'at counter ↓","Hasanat counter ↑","Fluid numbers","Sync with spots"], desc:"عداد سيئات ينزل، حسنات يصعد، fluid animation", audioLine:"(UI صامت - تأثير بصري فقط)"},
+{id:22, section:3, name:"Verse Hud:114", duration:4, type:"text", camera:"Centered fade in/out", audio:"الراوي + صدى", sfx:"لا شيء", keyframes:["Fade in","Typewriter","Hold","Fade out"], desc:"آية هود:114، أنيقة، \"إن الحسنات يذهبن السيئات\"", audioLine:"﴿وَأَقِمِ الصَّلَاةَ طَرَفَيِ النَّهَارِ وَزُلَفاً مِّنَ اللَّيْلِ ۚ إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ ۚ ذَٰلِكَ ذِكْرَى لِلذَّاكِرِينَ﴾ [هود:114]"},
+// --- الحالة 4: الشرك (2:40 - 3:25) ---
+{id:23, section:4, name:"Shirk Symbol", duration:4, type:"effect", camera:"Low angle + slow push in", audio:"الراوي: الحالة الرابعة الأخطر", sfx:"نغمة منخفضة amenazante", keyframes:["Symbol reveal","Glow pulse","Camera push","Desaturate start"], desc:"رمز مجرد: مثلث بعين/صنم مبسط، خلفية رمادية", audioLine:"\"الحال الرابعة — والأخطر: من مات على الشرك بالله، لم يتب منه قبل موته\""},
+{id:24, section:4, name:"Gray Atmosphere", duration:3, type:"camera", camera:"Desaturate تدريجي + Vignette", audio:"لم يتب منه قبل موته", sfx:"رياح خفيفة، صمت", keyframes:["Saturation 100→0%","Vignette 0→80%","Char grayscale","Heavy mood"], desc:"ألوان تتسحب، شخصية رمادية، رأس منخفض، لا نور", audioLine:"\"لم يتب منه قبل موته\""},
+{id:25, section:4, name:"Lock Closes", duration:3, type:"effect", camera:"Close-up على قفل + shake", audio:"قفل يغلق على الشاشة", sfx:"Clank معدني ثقيل", keyframes:["Lock 3D rotate","Key insert","Turn + click","Shake impact"], desc:"قفل بسيط يدوي، يغلق بـ keyframe، shake", audioLine:"\"قفل يغلق على الشاشة\""},
+{id:26, section:4, name:"Verse Nisa:48", duration:5, type:"text", camera:"White on black، typewriter بطيء", audio:"الراوي بجدية + صدى قوي", sfx:"لا شيء", keyframes:["Typewriter slow","Red highlight: لا يغفر","Shake on word","Hold"], desc:"نص أبيض على أسود، \"لا يغفر\" أحمر، بطيء", audioLine:"﴿إِنَّ اللَّهَ لَا يَغْفِرُ أَن يُشْرَكَ بِهِ وَيَغْفِرُ مَا دُونَ ذَٰلِكَ لِمَن يَشَاءُ﴾ [النساء:48]"},
+{id:27, section:4, name:"Hope Verse Zumar:53", duration:7, type:"text", camera:"Hard cut → نور، pull back واسع", audio:"الراوي بأمل + موسيقى swell", sfx:"Music swell تصاعدي", keyframes:["Hard cut to light","Rays expand","Text fade in","Char illuminated"], desc:"قطع مفاجئ لنور، نفس الشخصية لكن مضيئة، يد ممدودة", audioLine:"\"لكن — من تاب من الشرك قبل الموت تاب الله عليه ﴿قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ...﴾ [الزمر:53]\""},
+{id:28, section:4, name:"Commentary Shirk", duration:4, type:"character", camera:"Medium shot ثابت", audio:"تحذير + رحمة معاً", sfx:"لا شيء", keyframes:["Dual expression","Warning→hope","Hand gesture","Hold"], desc:"تعبير: تحذير ورحمة معاً، تحذير من الشرك، أمل بالتوبة", audioLine:"\"الشرك لا يُغفر لمَن مات عليه — لكن باب التوبة مفتوح ما دام النفس في الجسد\""},
+// --- الإطار العقائدي (3:25 - 3:50) ---
+{id:29, section:5, name:"4-Split Screen", duration:6, type:"camera", camera:"Grid 2×2 stagger entry", audio:"الراوي يلخص 4 حالات", sfx:"Whoosh لكل ربع", keyframes:["Grid layout","Stagger 0.5s each","Labels appear","Color code"], desc:"4 أرباع، كل حالة مصغرة، ألوان مميزة، labels", audioLine:"\"إذن — ليس كل المذنبين سواء. فرق بين: من أصر، ومن تاب، ومن محا بالحسنة، ومن مات على الشرك\""},
+{id:30, section:5, name:"Principles Build", duration:8, type:"text", camera:"Bullet points + line draw", audio:"الراوي يقرأ 4 مبادئ", sfx:"Write-on sound لكل نقطة", keyframes:["Line draw anim","Text reveal char-by-char","Stagger 1.5s","Icon appear"], desc:"خط يرسم نفسه، نص يظهر حرف بحرف، 4 مبادئ", audioLine:"1. لا نحكم على مصير أحد 2. الأصل في المسلم السلامة 3. الرجاء والخوف جناحا المؤمن 4. التقسيم حالات لا مراتب"},
+{id:31, section:5, name:"Key Verse Fatir:23", duration:4, type:"text", camera:"Center hold", audio:"الراوي + صدى", sfx:"لا شيء", keyframes:["Fade in large","Breathing scale","Glow pulse","Hold"], desc:"آية كبيرة: \"إنما أنت منذر\"، خط واضح، خلفية بسيطة", audioLine:"﴿إِنَّمَا أَنتَ مُنذِرٌ﴾ [فاطر:23]"},
+// --- الخاتمة (3:50 - 4:30) ---
+{id:32, section:6, name:"Single Stickman", duration:4, type:"character", camera:"Center frame + slow zoom in", audio:"الراوي: فأين أنت؟", sfx:"نفس، هدوء", keyframes:["Center pose","Direct gaze","Slow zoom 1.0→1.15","Breathing"], desc:"شخصية في المنتصف، نظر للكاميرا، سؤال مباشر", audioLine:"\"فأين أنت؟ وما حالك؟\""},
+{id:33, section:6, name:"Hand of Mercy", duration:5, type:"effect", camera:"Hand enters from top، slow reach", audio:"باب التوبة مفتوح...", sfx:"نور يمتد (light stretch)", keyframes:["Hand enters","Fingers extend","Glow from palm","Particle trail"], desc:"يد مجردة (بدون جسد)، نور من الكف، particles", audioLine:"\"باب التوبة مفتوح، ورحمة الله وسعت كل شيء. لا تقنط، لا تيأس، ارجع إلى ربك\""},
+{id:34, section:6, name:"Door Opens Wide", duration:6, type:"effect", camera:"Door scale up يملأ الشاشة، light bloom", audio:"لا تقنط، لا تيأس...", sfx:"Rumble خفيف + موسيقى resolve", keyframes:["Door scale 0→screen","Swing open","Light flood","Bloom max"], desc:"باب خشبي/مضيء يملأ الشاشة، نور يفيض، bloom", audioLine:"\"لا تقنط، لا تيأس، ارجع إلى ربك قبل أن يأتيك الموت بغتة\""},
+{id:35, section:6, name:"Final Verse Tahrim:8", duration:4, type:"text", camera:"Text على النور، fade in", audio:"موسيقى ختامية resolve", sfx:"لا شيء", keyframes:["Text on light","Fade in","Glow pulse","Hold"], desc:"آية التحريم:8 على خلفية نورية، \"توبوا إلى الله توبة نصوحاً\"", audioLine:"﴿تُبْ إِلَى اللَّهِ تَوْبَةً نَّصُوحاً﴾ [التحريم:8]"},
+{id:36, section:6, name:"End Screen", duration:6, type:"text", camera:"Hold ثم fade to black", audio:"آية + دعاء + مصادر", sfx:"موسيقى تخفت", keyframes:["All info appear","Stagger entries","Hold 4s","Fade to black"], desc:"بطاقة نهاية: عنوان، آية النور:31، دعاء، روابط، مصادر", audioLine:"﴿وَتُوبُوا إِلَى اللَّهِ جَمِيعاً أَيُّهَا الْمُؤْمِنُونَ لَعَلَّكُمْ تُفْلِحُونَ﴾ [النور:31] + دعاء + مصادر"}
+];
+const sectionNames = ["المقدمة","الحالة 1: المصرّ","الحالة 2: التائب","الحالة 3: الحسنات","الحالة 4: الشرك","الإطار العقائدي","الخاتمة"];
+const sectionColors = ["#2A4A6B","#8B1A1A","#D4A843","#2D6B2D","#3A3A3A","#5A3A7A","#1A5A3A"];
+// ===================== RENDER =====================
+const main = document.getElementById('mainContent');
+const timelineTrack = document.getElementById('timelineTrack');
+const playhead = document.getElementById('playhead');
+const timeDisplay = document.getElementById('timeDisplay');
+const btnPlay = document.getElementById('btnPlay');
+const btnPause = document.getElementById('btnPause');
+let currentTime = 0;
+let totalDuration = shots.reduce((sum,s)=>sum+s.duration,0);
+let isPlaying = false;
+let animationId = null;
+let lastTimestamp = 0;
+let activeShotId = null;
+const shotElements = new Map();
+const shotAnimations = new Map();
+function formatTime(sec) { const m = Math.floor(sec/60).toString().padStart(2,'0'); const s = Math.floor(sec%60).toString().padStart(2,'0'); return `${m}:${s}`; }
+function updateTimeDisplay() { timeDisplay.textContent = `${formatTime(currentTime)} / ${formatTime(totalDuration)}`; }
+function updatePlayhead() { const pct = (currentTime/totalDuration)*100; playhead.style.left = `${pct}%`; }
+function renderShots() {
+let html = '';
+let cumulative = 0;
+shots.forEach((shot, idx) => {
+const sectionColor = sectionColors[shot.section];
+html += `<div class="section" id="section-${shot.section}" style="${idx===0?'':'margin-top:3rem'}">`;
+if (idx===0 || shots[idx-1].section !== shot.section) {
+html += `<div class="section-header"><span class="section-number">${shot.section+1}</span><span class="section-title">${sectionNames[shot.section]}</span><span class="section-desc">${shot.section===0?'0:00 - 0:35':shot.section===1?'0:35 - 1:15':shot.section===2?'1:15 - 2:05':shot.section===3?'2:05 - 2:40':shot.section===4?'2:40 - 3:25':shot.section===5?'3:25 - 3:50':'3:50 - 4:30'}</span></div>`;
+}
+html += `<div class="scenes-grid">`;
+html += renderSceneCard(shot, cumulative, sectionColor);
+html += `</div></div>`;
+cumulative += shot.duration;
+});
+main.innerHTML = html;
+renderTimeline();
+shots.forEach(shot => { shotElements.set(shot.id, document.getElementById(`shot-${shot.id}`)); });
+}
+function renderSceneCard(shot, startTime, sectionColor) {
+const typeLabels = {camera:"🎥 كاميرا", character:"🎭 شخصية", text:"📝 نص", effect:"✨ تأثير", transition:"🔀 انتقال"};
+const typeClass = {camera:"type-camera", character:"type-character", text:"type-text", effect:"type-effect", transition:"type-transition"};
+return `<div class="scene-card" id="shot-${shot.id}" data-start="${startTime}" data-duration="${shot.duration}" data-section="${shot.section}" onclick="focusShot(${shot.id})">
+<div class="scene-header">
+<div class="scene-meta">
+<span class="scene-number">Shot ${shot.id}</span>
+<span class="scene-name">${shot.name}</span>
+<span class="scene-duration">${shot.duration}s • ${formatTime(startTime)} - ${formatTime(startTime+shot.duration)}</span>
+</div>
+<span class="scene-type ${typeClass[shot.type]}">${typeLabels[shot.type]}</span>
+</div>
+<canvas class="scene-canvas" id="canvas-${shot.id}"></canvas>
+<div class="scene-details">
+<div class="detail-row"><span class="detail-label">🎬 الكاميرا:</span><span class="detail-value">${shot.camera}</span></div>
+<div class="detail-row"><span class="detail-label">🔊 الصوت:</span><span class="detail-value">${shot.audio}</span></div>
+<div class="detail-row"><span class="detail-label">🔈 SFX:</span><span class="detail-value">${shot.sfx}</span></div>
+<div class="detail-row"><span class="detail-label">🎞 Keyframes:</span></div>
+<div class="keyframes-list">${shot.keyframes.map(k=>`<span class="kf-tag">${k}</span>`).join('')}</div>
+<div class="audio-line">"${shot.audioLine}"</div>
+<div class="progress-bar"><div class="progress-fill" id="progress-${shot.id}"></div></div>
+</div>
+</div>`;
+}
+function renderTimeline() {
+let html = '';
+let cumulative = 0;
+shots.forEach(shot => {
+const widthPct = (shot.duration/totalDuration)*100;
+const leftPct = (cumulative/totalDuration)*100;
+const color = sectionColors[shot.section];
+html += `<div class="timeline-segment" style="left:${leftPct}%;width:${widthPct}%;background:${color}" title="Shot ${shot.id}: ${shot.name} (${shot.duration}s)" onclick="seekTo(${cumulative})">${shot.id}. ${shot.name}</div>`;
+cumulative += shot.duration;
+});
+timelineTrack.innerHTML = html + '<div class="timeline-playhead" id="playhead"></div>';
+}
+function drawStickman(ctx, w, h, shot, progress) {
+// Simple stickman drawing based on shot type
+const cx = w/2, cy = h*0.55;
+const scale = Math.min(w,h)*0.35;
+ctx.save();
+ctx.translate(cx, cy);
+ctx.scale(scale, scale);
+ctx.lineWidth = 0.06;
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+ctx.strokeStyle = '#F5F0E8';
+ctx.fillStyle = '#F5F0E8';
+// Head
+ctx.beginPath(); ctx.arc(0, -1.2, 0.35, 0, Math.PI*2); ctx.stroke();
+// Body
+ctx.beginPath(); ctx.moveTo(0, -0.85); ctx.lineTo(0, 0.3); ctx.stroke();
+// Arms
+const armAngle = shot.id===10 ? -0.5 + Math.sin(progress*Math.PI)*0.5 : shot.id===12 ? -1.2 : shot.id===13 ? -1.4 : shot.id===33 ? -1.5 : -0.3;
+ctx.beginPath(); ctx.moveTo(0, -0.7); ctx.lineTo(Math.cos(armAngle)*0.7, -0.7+Math.sin(armAngle)*0.7); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(0, -0.7); ctx.lineTo(-Math.cos(armAngle)*0.7, -0.7+Math.sin(armAngle)*0.7); ctx.stroke();
+// Legs
+const legPhase = (shot.id===5 || shot.id===17) ? progress*Math.PI*4 : 0;
+ctx.beginPath(); ctx.moveTo(0, 0.3); ctx.lineTo(0.35+Math.sin(legPhase)*0.2, 1.1); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(0, 0.3); ctx.lineTo(-0.35-Math.sin(legPhase)*0.2, 1.1); ctx.stroke();
+// Shot-specific details
+if (shot.id===6) { drawIcons(ctx, progress); }
+if (shot.id===7) { drawAura(ctx, progress); }
+if (shot.id===13) { drawLightRays(ctx, progress); }
+if (shot.id===14) { drawKeyDoor(ctx, progress); }
+if (shot.id===20) { drawSpots(ctx, progress); }
+if (shot.id===23) { drawShirkSymbol(ctx); }
+if (shot.id===25) { drawLock(ctx, progress); }
+if (shot.id===33) { drawHand(ctx, progress); }
+if (shot.id===34) { drawDoor(ctx, progress); }
+ctx.restore();
+}
+function drawIcons(ctx, p) { const icons = ['🍷','💰','💔']; icons.forEach((ic,i)=>{ const delay=i*0.3; const pp=Math.max(0,(p-delay)/0.7); if(pp>0){ctx.save();ctx.translate((i-1)*1.2,-2.2);ctx.scale(pp,pp);ctx.font='1.2px serif';ctx.textAlign='center';ctx.fillText(ic,0,0);ctx.restore();} }); }
+function drawAura(ctx, p) { const intensity = 0.5+Math.sin(p*Math.PI*2)*0.15; ctx.strokeStyle=`rgba(139,26,26,${0.3*intensity})`; ctx.lineWidth=0.08; for(let r=1.5;r<2.2;r+=0.2){ctx.beginPath();ctx.arc(0,-0.4,r,0,Math.PI*2);ctx.stroke();} }
+function drawLightRays(ctx, p) { ctx.strokeStyle=`rgba(212,168,67,${0.4*p})`; ctx.lineWidth=0.03; for(let i=0;i<12;i++){const a=i*Math.PI/6; const len=2*p; ctx.beginPath(); ctx.moveTo(Math.cos(a)*0.5, -0.5); ctx.lineTo(Math.cos(a)*(0.5+len), -0.5-Math.sin(a)*len); ctx.stroke();} ctx.fillStyle=`rgba(212,168,67,${0.2*p})`; ctx.beginPath(); ctx.arc(0,-0.4,0.8*p,0,Math.PI*2); ctx.fill(); }
+function drawKeyDoor(ctx, p) { if(p<0.5){const kp=p*2; ctx.save(); ctx.translate(0,-1.5); ctx.scale(kp,kp); ctx.rotate(-kp*Math.PI/4); ctx.strokeStyle='#D4A843'; ctx.lineWidth=0.05; ctx.beginPath(); ctx.arc(0,0,0.3,0,Math.PI*2); ctx.moveTo(0,0); ctx.lineTo(0.8,0); ctx.stroke(); ctx.restore();}else{const dp=(p-0.5)*2; ctx.save(); ctx.translate(0,-1.5); ctx.strokeStyle='#D4A843'; ctx.lineWidth=0.05; ctx.beginPath(); ctx.rect(-0.8,-1.2,1.6,2.4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0.6,-1.2); ctx.lineTo(0.6,1.2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0.6,0); ctx.lineTo(0.6+1.2*dp,0); ctx.stroke(); ctx.fillStyle=`rgba(212,168,67,${0.3*dp})`; ctx.fillRect(-0.8,-1.2,1.6*dp,2.4); ctx.restore();} }
+function drawSpots(ctx, p) { const spots=5; spots.forEach((_,i)=>{ const delay=i*0.18; const pp=Math.max(0,1-(p-delay)/0.18); if(pp>0){ctx.save(); ctx.translate((i-2)*0.6, Math.sin(i)*0.4-0.2); ctx.scale(pp,pp); ctx.fillStyle='#1a1a1a'; ctx.beginPath(); ctx.arc(0,0,0.25,0,Math.PI*2); ctx.fill(); ctx.restore();} }); }
+function drawShirkSymbol(ctx) { ctx.strokeStyle='#666'; ctx.lineWidth=0.05; ctx.beginPath(); ctx.moveTo(0,-0.8); ctx.lineTo(-0.6,0.4); ctx.lineTo(0.6,0.4); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-0.1,0.15,0,Math.PI*2); ctx.stroke(); }
+function drawLock(ctx, p) { ctx.save(); ctx.translate(0,-1); ctx.scale(0.8,0.8); ctx.strokeStyle='#888'; ctx.lineWidth=0.06; ctx.beginPath(); ctx.arc(0,0,0.5,0,Math.PI); ctx.stroke(); ctx.beginPath(); ctx.rect(-0.4,0,0.8,0.7); ctx.stroke(); const rot=p*0.3; ctx.save(); ctx.translate(0,0.35); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-0.4); ctx.stroke(); ctx.restore(); ctx.restore(); }
+function drawHand(ctx, p) { ctx.save(); ctx.translate(0,-2.5); ctx.scale(p,p); ctx.strokeStyle='#D4A843'; ctx.lineWidth=0.05; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,1); ctx.moveTo(-0.3,0.7); ctx.lineTo(0,1); ctx.lineTo(0.3,0.7); ctx.stroke(); for(let i=0;i<5;i++){const a=(i-2)*0.3; ctx.beginPath(); ctx.moveTo(0,1); ctx.lineTo(Math.sin(a)*0.5, 1+Math.cos(a)*0.5); ctx.stroke();} ctx.fillStyle=`rgba(212,168,67,${0.3})`; ctx.beginPath(); ctx.arc(0,0.5,0.4,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+function drawDoor(ctx, p) { ctx.save(); ctx.scale(p,p); ctx.strokeStyle='#D4A843'; ctx.lineWidth=0.04; ctx.beginPath(); ctx.rect(-1.2,-2,2.4,4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0.4,-2); ctx.lineTo(0.4,2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0.4,0); ctx.lineTo(0.4+2.4*(1-p),0); ctx.stroke(); ctx.fillStyle=`rgba(212,168,67,${0.4*(1-p)})`; ctx.fillRect(-1.2,-2,2.4*(1-p),4); if(p>0.7){ctx.fillStyle=`rgba(255,255,255,${(p-0.7)*3})`; ctx.fillRect(-2,-3,4,6);} ctx.restore(); }
+function animateCanvases(timestamp) {
+if(!lastTimestamp) lastTimestamp = timestamp;
+const dt = (timestamp-lastTimestamp)/1000;
+lastTimestamp = timestamp;
+if(isPlaying){ currentTime = Math.min(totalDuration, currentTime+dt); updateTimeDisplay(); updatePlayhead(); }
+shots.forEach(shot => {
+const el = shotElements.get(shot.id); if(!el) return;
+const start = parseFloat(el.dataset.start); const dur = parseFloat(el.dataset.duration);
+const shotProgress = Math.max(0, Math.min(1, (currentTime-start)/dur));
+const progressFill = document.getElementById(`progress-${shot.id}`);
+if(progressFill) progressFill.style.width = `${shotProgress*100}%`;
+if(shotProgress>0 && shotProgress<1){ el.classList.add('active'); if(activeShotId!==shot.id){ activeShotId=shot.id; scrollToShot(shot.id); } } else { el.classList.remove('active'); }
+const canvas = document.getElementById(`canvas-${shot.id}`);
+if(canvas){ const ctx=canvas.getContext('2d'); const dpr=window.devicePixelRatio||1; canvas.width=canvas.clientWidth*dpr; canvas.height=canvas.clientHeight*dpr; ctx.scale(dpr,dpr); ctx.clearRect(0,0,canvas.width/dpr,canvas.height/dpr); drawStickman(ctx, canvas.width/dpr, canvas.height/dpr, shot, shotProgress); }
+});
+if(isPlaying && currentTime<totalDuration){ animationId=requestAnimationFrame(animateCanvases); } else { isPlaying=false; btnPlay.style.display='inline-block'; btnPause.style.display='none'; if(currentTime>=totalDuration){ currentTime=totalDuration; updateTimeDisplay(); updatePlayhead(); } }
+}
+function togglePlay(){ if(isPlaying){ pauseAll(); } else { isPlaying=true; lastTimestamp=0; btnPlay.style.display='none'; btnPause.style.display='inline-block'; animationId=requestAnimationFrame(animateCanvases); } }
+function pauseAll(){ isPlaying=false; btnPlay.style.display='inline-block'; btnPause.style.display='none'; if(animationId) cancelAnimationFrame(animationId); }
+function resetAll(){ pauseAll(); currentTime=0; lastTimestamp=0; updateTimeDisplay(); updatePlayhead(); shots.forEach(s=>{ const el=shotElements.get(s.id); if(el){ el.classList.remove('active'); const pf=document.getElementById(`progress-${s.id}`); if(pf) pf.style.width='0%'; } }); activeShotId=null; }
+function seekTo(time){ currentTime=Math.max(0,Math.min(totalDuration,time)); updateTimeDisplay(); updatePlayhead(); }
+function focusShot(id){ const el=shotElements.get(id); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); seekTo(parseFloat(el.dataset.start)); if(!isPlaying){ togglePlay(); setTimeout(()=>pauseAll(), (parseFloat(el.dataset.duration)+0.5)*1000); } } }
+function scrollToShot(id){ const el=shotElements.get(id); if(el && isPlaying){ const rect=el.getBoundingClientRect(); if(rect.top<100 || rect.bottom>window.innerHeight-100){ el.scrollIntoView({behavior:'smooth',block:'center'}); } } }
+function jumpToSection(secIdx){ const firstShot=shots.find(s=>s.section===secIdx); if(firstShot){ seekTo(shots.slice(0,shots.indexOf(firstShot)).reduce((sum,s)=>sum+s.duration,0)); if(!isPlaying) togglePlay(); } }
+// Init
+renderShots();
+updateTimeDisplay();
+// Resize handler
+let resizeTO; window.addEventListener('resize',()=>{ clearTimeout(resizeTO); resizeTO=setTimeout(()=>{ shots.forEach(s=>{const c=document.getElementById(`canvas-${s.id}`); if(c){c.width=c.clientWidth*(window.devicePixelRatio||1); c.height=c.clientHeight*(window.devicePixelRatio||1);} }); },100); });
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{ if(e.code==='Space'){e.preventDefault();togglePlay();} if(e.code==='ArrowRight'){seekTo(currentTime+2);} if(e.code==='ArrowLeft'){seekTo(currentTime-2);} if(e.code==='KeyR'){resetAll();} if(e.code==='KeyF'){if(document.fullscreenElement){document.exitFullscreen();}else{document.documentElement.requestFullscreen();}} });
+console.log('Visualizer loaded:', shots.length, 'shots,', totalDuration, 'seconds total');
+</script>
+</body>
+</html>
